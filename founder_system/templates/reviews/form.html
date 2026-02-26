@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}{% if form.instance.pk %}Edit{% else %}New{% endif %} Weekly Review{% endblock %}
+{% block page_title %}{% if form.instance.pk %}Edit Review{% else %}New Weekly Review{% endif %}{% endblock %}
+{% block content %}
+<div style="max-width:680px;">
+  <div class="card p-8">
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+      <div class="mb-5">
+        <label>{{ field.label }}</label>{{ field }}
+        {% if field.errors %}<p class="text-xs mt-1 neon-pink">{{ field.errors.0 }}</p>{% endif %}
+      </div>
+      {% endfor %}
+      <div class="flex gap-3 mt-6">
+        <button type="submit" class="btn-primary">{% if form.instance.pk %}Save Changes{% else %}Submit Review{% endif %}</button>
+        <a href="{% url 'review-list' %}" class="btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

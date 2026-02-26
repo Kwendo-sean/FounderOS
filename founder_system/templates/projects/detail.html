@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block page_title %}{{ project.name }}{% endblock %}{% block page_title_text %}{{ project.name }}{% endblock %}
+{% csrf_token %}
+
+{% block content %}
+<!-- Header -->
+<div class="flex items-start justify-between mb-8">
+  <div>
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge {% if project.status == 'Active' %}badge-active{% elif project.status == 'Paused' %}badge-paused{% else %}badge-completed{% endif %}">{{ project.status }}</span>
+      <span class="badge" style="{% if project.category == 'Tech' %}background:rgba(168,85,247,0.12);color:#a855f7;{% elif project.category == 'Business' %}background:rgba(0,229,204,0.12);color:#00e5cc;{% else %}background:rgba(255,217,61,0.12);color:#ffd93d;{% endif %}">{{ project.category }}</span>
+      <span class="mono text-xs" style="color:#6b7280;">Priority {{ project.priority_score }}/10</span>
+    </div>
+    {% if project.vision %}<p class="text-sm" style="color:#9ca3af;max-width:600px;">{{ project.vision }}</p>{% endif %}
+  </div>
+  <div class="flex gap-2">
+    <a href="{% url 'project-update' project.pk %}" class="btn-ghost">Edit Project</a>
+    <a href="{% url 'project-delete' project.pk %}" class="btn-ghost" style="color:#ef4444;border-color:#ef4444;">Delete</a>
+  </div>
+</div>
+
+<!-- Stats row -->
+<div class="grid grid-cols-4 gap-4 mb-8">
+  <div class="card p-4 stat-card pink">
+    <div class="text-xs" style="color:#6b7280;">Progress</div>
+    <div class="mono font-bold neon-pink text-3xl">{{ project.progress_percentage }}%</div>
+    <div class="progress-bar mt-2"><div class="progress-fill" style="width:{{ project.progress_percentage }}%;background:#ff2d78;"></div></div>
+  </div>
+  <div class="card p-4 stat-card green">
+    <div class="text-xs" style="color:#6b7280;">Revenue</div>
+    <div class="mono font-bold neon-green text-xl">${{ project.current_revenue|floatformat:0 }}</div>
+    <div class="text-xs mt-1" style="color:#6b7280;">of ${{ project.monthly_revenue_goal|floatformat:0 }} goal</div>
+  </div>
+  <div class="card p-4 stat-card cyan">
+    <div class="text-xs" style="color:#6b7280;">Tasks</div>
+    <div class="mono font-bold neon-cyan text-3xl">{{ tasks.count }}</div>
+    <div class="text-xs mt-1" style="color:#6b7280;">{{ tasks.filter.completed }} done</div>
+  </div>
+  <div class="card p-4 stat-card yellow">
+    <div class="text-xs" style="color:#6b7280;">Deadline</div>
+    {% if project.deadline %}
+    <div class="mono font-bold neon-yellow text-base">{{ project.deadline|date:"M d, Y" }}</div>
+    <div class="text-xs mt-1 {% if project.days_until_deadline <= 7 %}neon-pink{% else %}neon-cyan{% endif %}">{{ project.days_until_deadline }} days left</div>
+    {% else %}
+    <div class="mono font-bold" style="color:#6b7280;">—</div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid grid-cols-3 gap-6">
+  <!-- Tasks -->
+  <div class="col-span-2 space-y-6">
+    <div class="card p-6">
+      <div class="flex items-center justify-between mb-5">
+        <h2 class="font-semibold text-white text-sm">Tasks</h2>
+        <a href="{% url 'task-create' %}" class="btn-primary" style="font-size:12px;padding:6px 14px;">+ Add Task</a>
+      </div>
+      {% if tasks %}
+      <div class="space-y-2">
+        {% for task in tasks %}
+        <div id="task-row-{{ task.pk }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg {% if task.completed %}opacity-50{% endif %}" style="background:#1a1a24;">
+          <button class="task-toggle flex-shrink-0" data-task-id="{{ task.pk }}"
+            style="width:20px;height:20px;border-radius:5px;border:1.5px solid {% if task.completed %}#22c55e{% else %}#3d3d58{% endif %};background:{% if task.completed %}#22c55e22{% else %}transparent{% endif %};display:flex;align-items:center;justify-content:center;cursor:pointer;">
+            {% if task.completed %}<svg width="10" height="10" fill="none" stroke="#22c55e" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>{% endif %}
+          </button>
+          <div class="flex-1">
+            <div class="text-sm font-medium text-white">{{ task.title }}</div>
+            {% if task.due_date %}<div class="text-xs" style="color:#6b7280;">Due {{ task.due_date|date:"M d" }}</div>{% endif %}
+          </div>
+          <span class="badge {% if task.priority == 'High' %}badge-high{% elif task.priority == 'Medium' %}badge-medium{% else %}badge-low{% endif %}">{{ task.priority }}</span>
+          <span class="mono text-xs" style="color:#6b7280;">{{ task.effort_hours }}h</span>
+          <a href="{% url 'task-update' task.pk %}" style="color:#6b7280;font-size:12px;">✏️</a>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-sm text-center py-4" style="color:#6b7280;">No tasks yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- Revenue Logs -->
+    <div class="card p-6">
+      <div class="flex items-center justify-between mb-5">
+        <h2 class="font-semibold text-white text-sm">Revenue Logs</h2>
+        <a href="{% url 'revenue-create' project.pk %}" class="btn-ghost" style="font-size:12px;padding:6px 14px;">+ Log Revenue</a>
+      </div>
+      {% if revenue_logs %}
+      <div class="space-y-2">
+        {% for log in revenue_logs %}
+        <div class="flex items-center justify-between px-3 py-2.5 rounded-lg" style="background:#1a1a24;">
+          <div>
+            <div class="text-sm font-medium text-white mono neon-green">+${{ log.amount|floatformat:2 }}</div>
+            {% if log.note %}<div class="text-xs" style="color:#6b7280;">{{ log.note }}</div>{% endif %}
+          </div>
+          <div class="mono text-xs" style="color:#6b7280;">{{ log.date|date:"M d, Y" }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-sm text-center py-4" style="color:#6b7280;">No revenue logged yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Milestones -->
+  <div>
+    <div class="card p-6">
+      <div class="flex items-center justify-between mb-5">
+        <h2 class="font-semibold text-white text-sm">Milestones</h2>
+        <a href="{% url 'milestone-create' project.pk %}" class="btn-ghost" style="font-size:12px;padding:6px 14px;">+</a>
+      </div>
+      {% if milestones %}
+      <div class="space-y-3">
+        {% for ms in milestones %}
+        <div class="flex items-start gap-3 {% if ms.completed %}opacity-60{% endif %}">
+          <div style="width:18px;height:18px;border-radius:50%;border:2px solid {% if ms.completed %}#22c55e{% else %}#3d3d58{% endif %};display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;">
+            {% if ms.completed %}<svg width="8" height="8" fill="none" stroke="#22c55e" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>{% endif %}
+          </div>
+          <div>
+            <div class="text-sm font-medium {% if ms.completed %}line-through text-gray-500{% else %}text-white{% endif %}">{{ ms.name }}</div>
+            {% if ms.due_date %}<div class="text-xs mt-0.5" style="color:#6b7280;">{{ ms.due_date|date:"M d" }}</div>{% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-sm text-center py-4" style="color:#6b7280;">No milestones yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

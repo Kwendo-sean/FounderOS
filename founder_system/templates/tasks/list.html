@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}Tasks{% endblock %}
+{% block page_title %}Tasks{% endblock %}{% block page_title_text %}Tasks{% endblock %}
+{% csrf_token %}
+
+{% block content %}
+<!-- Filters -->
+<div class="flex items-center justify-between mb-6">
+  <form method="get" class="flex items-center gap-2 flex-wrap">
+    <select name="project" onchange="this.form.submit()" style="width:auto;padding:7px 12px;">
+      <option value="">All Projects</option>
+      {% for p in projects %}
+      <option value="{{ p.pk }}" {% if request.GET.project == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="priority" onchange="this.form.submit()" style="width:auto;padding:7px 12px;">
+      <option value="">All Priorities</option>
+      <option value="High" {% if request.GET.priority == 'High' %}selected{% endif %}>High</option>
+      <option value="Medium" {% if request.GET.priority == 'Medium' %}selected{% endif %}>Medium</option>
+      <option value="Low" {% if request.GET.priority == 'Low' %}selected{% endif %}>Low</option>
+    </select>
+    <select name="completed" onchange="this.form.submit()" style="width:auto;padding:7px 12px;">
+      <option value="">All</option>
+      <option value="0" {% if request.GET.completed == '0' %}selected{% endif %}>Incomplete</option>
+      <option value="1" {% if request.GET.completed == '1' %}selected{% endif %}>Completed</option>
+    </select>
+    <select name="sort" onchange="this.form.submit()" style="width:auto;padding:7px 12px;">
+      <option value="-created_at">Newest</option>
+      <option value="due_date" {% if request.GET.sort == 'due_date' %}selected{% endif %}>Due Date ↑</option>
+      <option value="-due_date" {% if request.GET.sort == '-due_date' %}selected{% endif %}>Due Date ↓</option>
+      <option value="effort_hours" {% if request.GET.sort == 'effort_hours' %}selected{% endif %}>Effort</option>
+    </select>
+  </form>
+  <a href="{% url 'task-create' %}" class="btn-primary">+ New Task</a>
+</div>
+
+<!-- Task Table -->
+<div class="card">
+  {% if tasks %}
+  <table style="width:100%;border-collapse:collapse;">
+    <thead>
+      <tr style="border-bottom:1px solid #2e2e42;">
+        <th style="padding:14px 20px;text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:#6b7280;width:40px;"></th>
+        <th style="padding:14px 20px;text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:#6b7280;">Task</th>
+        <th style="padding:14px 20px;text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:#6b7280;">Project</th>
+        <th style="padding:14px 20px;text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:#6b7280;">Priority</th>
+        <th style="padding:14px 20px;text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:#6b7280;">Due Date</th>
+        <th style="padding:14px 20px;text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:#6b7280;">Effort</th>
+        <th style="padding:14px 20px;text-align:right;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:#6b7280;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for task in tasks %}
+      <tr id="task-row-{{ task.pk }}" style="border-bottom:1px solid #1a1a24;{% if task.completed %}opacity:0.5;{% endif %}">
+        <td style="padding:12px 20px;">
+          <button class="task-toggle" data-task-id="{{ task.pk }}"
+            style="width:20px;height:20px;border-radius:5px;border:1.5px solid {% if task.completed %}#22c55e{% else %}#3d3d58{% endif %};background:{% if task.completed %}#22c55e22{% else %}transparent{% endif %};display:flex;align-items:center;justify-content:center;cursor:pointer;">
+            {% if task.completed %}<svg width="10" height="10" fill="none" stroke="#22c55e" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>{% endif %}
+          </button>
+        </td>
+        <td style="padding:12px 20px;">
+          <div class="text-sm font-medium text-white">{{ task.title }}</div>
+        </td>
+        <td style="padding:12px 20px;">
+          <a href="{% url 'project-detail' task.project.pk %}" class="text-xs hover:text-white transition-colors" style="color:#6b7280;">{{ task.project.name }}</a>
+        </td>
+        <td style="padding:12px 20px;">
+          <span class="badge {% if task.priority == 'High' %}badge-high{% elif task.priority == 'Medium' %}badge-medium{% else %}badge-low{% endif %}">{{ task.priority }}</span>
+        </td>
+        <td style="padding:12px 20px;" class="mono text-sm {% if task.due_date %}{% if task.days_until_deadline <= 0 %}neon-pink{% elif task.days_until_deadline <= 3 %}neon-yellow{% else %}neon-cyan{% endif %}{% endif %}">
+          {{ task.due_date|date:"M d"|default:"—" }}
+        </td>
+        <td style="padding:12px 20px;" class="mono text-sm" style="color:#9ca3af;">{{ task.effort_hours }}h</td>
+        <td style="padding:12px 20px;text-align:right;">
+          <div class="flex items-center justify-end gap-2">
+            <a href="{% url 'task-update' task.pk %}" class="btn-ghost" style="font-size:11px;padding:4px 10px;">Edit</a>
+            <a href="{% url 'task-delete' task.pk %}" style="color:#ef4444;font-size:11px;padding:4px 10px;border:1px solid #ef444433;border-radius:6px;">Del</a>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="p-12 text-center">
+    <div class="text-4xl mb-3">✅</div>
+    <p class="text-sm" style="color:#6b7280;">No tasks found. <a href="{% url 'task-create' %}" class="neon-pink hover:underline">Create one →</a></p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

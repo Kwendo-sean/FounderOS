@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Projects{% endblock %}
+{% block page_title %}Projects{% endblock %}{% block page_title_text %}Projects{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <div class="flex items-center gap-3">
+    <form method="get" class="flex items-center gap-2">
+      <select name="status" onchange="this.form.submit()" style="width:auto;padding:7px 12px;">
+        <option value="">All Status</option>
+        <option value="Active" {% if request.GET.status == 'Active' %}selected{% endif %}>Active</option>
+        <option value="Paused" {% if request.GET.status == 'Paused' %}selected{% endif %}>Paused</option>
+        <option value="Completed" {% if request.GET.status == 'Completed' %}selected{% endif %}>Completed</option>
+      </select>
+      <select name="category" onchange="this.form.submit()" style="width:auto;padding:7px 12px;">
+        <option value="">All Categories</option>
+        <option value="Tech" {% if request.GET.category == 'Tech' %}selected{% endif %}>Tech</option>
+        <option value="Business" {% if request.GET.category == 'Business' %}selected{% endif %}>Business</option>
+        <option value="Personal" {% if request.GET.category == 'Personal' %}selected{% endif %}>Personal</option>
+      </select>
+    </form>
+  </div>
+  <a href="{% url 'project-create' %}" class="btn-primary">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    New Project
+  </a>
+</div>
+
+{% if projects %}
+<div class="grid grid-cols-2 gap-5">
+  {% for project in projects %}
+  <div class="card card-hover p-6" style="border:1px solid #2e2e42;">
+    <div class="flex items-start justify-between mb-4">
+      <div>
+        <a href="{% url 'project-detail' project.pk %}" class="font-bold text-white text-base hover:text-pink-400 transition-colors">{{ project.name }}</a>
+        <div class="flex items-center gap-2 mt-1.5">
+          <span class="badge" style="{% if project.category == 'Tech' %}background:rgba(168,85,247,0.12);color:#a855f7;{% elif project.category == 'Business' %}background:rgba(0,229,204,0.12);color:#00e5cc;{% else %}background:rgba(255,217,61,0.12);color:#ffd93d;{% endif %}">{{ project.category }}</span>
+          <span class="badge {% if project.status == 'Active' %}badge-active{% elif project.status == 'Paused' %}badge-paused{% else %}badge-completed{% endif %}">{{ project.status }}</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="{% url 'project-update' project.pk %}" class="btn-ghost" style="padding:5px 10px;font-size:12px;">Edit</a>
+        <span class="mono font-bold text-2xl {% if project.priority_score >= 8 %}neon-pink{% elif project.priority_score >= 5 %}neon-yellow{% else %}neon-cyan{% endif %}">{{ project.priority_score }}</span>
+      </div>
+    </div>
+
+    {% if project.vision %}
+    <p class="text-sm mb-4 line-clamp-2" style="color:#9ca3af;">{{ project.vision }}</p>
+    {% endif %}
+
+    <!-- Progress -->
+    <div class="mb-3">
+      <div class="flex justify-between text-xs mb-1">
+        <span style="color:#6b7280;">Progress</span>
+        <span class="mono" style="color:#9ca3af;">{{ project.progress_percentage }}%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:{{ project.progress_percentage }}%;background:{% if project.progress_percentage >= 80 %}#22c55e{% elif project.progress_percentage >= 50 %}#ffd93d{% else %}#ff2d78{% endif %};"></div>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between text-xs">
+      <div class="flex items-center gap-4">
+        <span style="color:#6b7280;">{{ project.tasks.count }} tasks</span>
+        <span style="color:#6b7280;">{{ project.milestones.count }} milestones</span>
+      </div>
+      {% if project.deadline %}
+      <span class="mono {% if project.days_until_deadline <= 7 %}neon-pink{% else %}neon-cyan{% endif %}">
+        📅 {{ project.deadline|date:"M d, Y" }}
+      </span>
+      {% endif %}
+    </div>
+
+    {% if project.monthly_revenue_goal > 0 %}
+    <div class="mt-3 pt-3" style="border-top:1px solid #2e2e42;">
+      <div class="flex justify-between text-xs">
+        <span style="color:#6b7280;">Revenue</span>
+        <span class="mono neon-green">${{ project.current_revenue|floatformat:0 }} / ${{ project.monthly_revenue_goal|floatformat:0 }}</span>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card p-12 text-center">
+  <div class="text-5xl mb-4">🚀</div>
+  <h3 class="text-lg font-semibold text-white mb-2">No projects yet</h3>
+  <p class="text-sm mb-6" style="color:#6b7280;">Create your first project to start tracking your work.</p>
+  <a href="{% url 'project-create' %}" class="btn-primary">Create First Project</a>
+</div>
+{% endif %}
+{% endblock %}

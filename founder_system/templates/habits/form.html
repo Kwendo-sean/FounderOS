@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Log Habits{% endblock %}
+{% block page_title %}Log Habits{% endblock %}
+{% block content %}
+<div style="max-width:520px;">
+  <div class="card p-8">
+    <h2 class="text-lg font-bold text-white mb-6">Track Today's Habits</h2>
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+      <div class="mb-5">
+        <label class="flex items-center gap-2">
+          {% if field.field.widget.input_type == 'checkbox' %}
+          {{ field }} <span style="color:#e5e7eb;font-size:14px;">{{ field.label }}</span>
+          {% else %}
+          <span>{{ field.label }}</span>
+          {% endif %}
+        </label>
+        {% if field.field.widget.input_type != 'checkbox' %}{{ field }}{% endif %}
+        {% if field.errors %}<p class="text-xs mt-1 neon-pink">{{ field.errors.0 }}</p>{% endif %}
+      </div>
+      {% endfor %}
+      <div class="flex gap-3 mt-6">
+        <button type="submit" class="btn-primary">Save Habits</button>
+        <a href="{% url 'habit-list' %}" class="btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

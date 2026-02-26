@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}{% block page_title_text %}Dashboard{% endblock %}
+
+{% block content %}
+{% load static %}
+{% csrf_token %}
+
+<!-- Stats Row -->
+<div class="grid grid-cols-5 gap-4 mb-8">
+  <div class="card stat-card pink p-5">
+    <div class="text-xs font-semibold uppercase tracking-widest mb-2" style="color:#6b7280;">Today's Tasks</div>
+    <div class="mono font-bold neon-pink stat-num" style="font-size:2.4rem;line-height:1;">{{ todays_tasks|length }}</div>
+    <div class="text-xs mt-1" style="color:#6b7280;">due today</div>
+  </div>
+  <div class="card stat-card cyan p-5">
+    <div class="text-xs font-semibold uppercase tracking-widest mb-2" style="color:#6b7280;">Weekly Progress</div>
+    <div class="mono font-bold neon-cyan stat-num" style="font-size:2.4rem;line-height:1;">{{ weekly_progress }}<span style="font-size:1.2rem;">%</span></div>
+    <div class="text-xs mt-1" style="color:#6b7280;">{{ weekly_completed }}/{{ weekly_total }} tasks</div>
+  </div>
+  <div class="card stat-card yellow p-5">
+    <div class="text-xs font-semibold uppercase tracking-widest mb-2" style="color:#6b7280;">🔥 Streak</div>
+    <div class="mono font-bold neon-yellow stat-num" style="font-size:2.4rem;line-height:1;">{{ distraction_free_streak }}</div>
+    <div class="text-xs mt-1" style="color:#6b7280;">distraction-free days</div>
+  </div>
+  <div class="card stat-card purple p-5">
+    <div class="text-xs font-semibold uppercase tracking-widest mb-2" style="color:#6b7280;">Revenue Goal</div>
+    <div class="mono font-bold neon-purple stat-num" style="font-size:1.6rem;line-height:1;">${{ total_current_revenue|floatformat:0 }}</div>
+    <div class="text-xs mt-1" style="color:#6b7280;">of ${{ total_revenue_goal|floatformat:0 }} goal</div>
+  </div>
+  <div class="card stat-card green p-5">
+    <div class="text-xs font-semibold uppercase tracking-widest mb-2" style="color:#6b7280;">Active Projects</div>
+    <div class="mono font-bold neon-green stat-num" style="font-size:2.4rem;line-height:1;">{{ priority_projects|length }}</div>
+    <div class="text-xs mt-1" style="color:#6b7280;">high priority</div>
+  </div>
+</div>
+
+<!-- Main grid -->
+<div class="grid grid-cols-3 gap-6">
+
+  <!-- Left col: Tasks + Deadlines -->
+  <div class="col-span-2 space-y-6">
+
+    <!-- Today's Tasks -->
+    <div class="card p-6">
+      <div class="flex items-center justify-between mb-5">
+        <h2 class="font-semibold text-white text-sm">Today's Tasks</h2>
+        <a href="{% url 'task-list' %}" class="text-xs neon-pink hover:underline">View all →</a>
+      </div>
+      {% if todays_tasks %}
+      <div class="space-y-2">
+        {% for task in todays_tasks %}
+        <div id="task-row-{{ task.pk }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-dark-700 transition-colors {% if task.completed %}opacity-50{% endif %}" style="background:#1a1a24;">
+          <button class="task-toggle flex-shrink-0" data-task-id="{{ task.pk }}"
+            style="width:20px;height:20px;border-radius:5px;border:1.5px solid {% if task.completed %}#22c55e{% else %}#3d3d58{% endif %};background:{% if task.completed %}#22c55e22{% else %}transparent{% endif %};display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.15s;">
+            {% if task.completed %}<svg width="10" height="10" fill="none" stroke="#22c55e" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>{% endif %}
+          </button>
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-medium text-white truncate">{{ task.title }}</div>
+            <div class="text-xs" style="color:#6b7280;">{{ task.project.name }}</div>
+          </div>
+          <span class="badge {% if task.priority == 'High' %}badge-high{% elif task.priority == 'Medium' %}badge-medium{% else %}badge-low{% endif %}">{{ task.priority }}</span>
+          <span class="mono text-xs" style="color:#6b7280;">{{ task.effort_hours }}h</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-center py-8">
+        <div class="text-4xl mb-2">✅</div>
+        <p class="text-sm" style="color:#6b7280;">No tasks due today. You're clear!</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Upcoming Deadlines -->
+    <div class="card p-6">
+      <div class="flex items-center justify-between mb-5">
+        <h2 class="font-semibold text-white text-sm">Upcoming Deadlines <span class="text-xs ml-2" style="color:#6b7280;">Next 7 days</span></h2>
+      </div>
+      {% if upcoming_deadlines %}
+      <div class="space-y-2">
+        {% for task in upcoming_deadlines %}
+        <div class="flex items-center gap-3 px-3 py-2.5 rounded-lg" style="background:#1a1a24;">
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-medium text-white truncate">{{ task.title }}</div>
+            <div class="text-xs" style="color:#6b7280;">{{ task.project.name }}</div>
+          </div>
+          <div class="text-right">
+            <div class="mono text-xs {% if task.due_date == today %}neon-pink{% elif task.days_until_deadline <= 3 %}neon-yellow{% else %}neon-cyan{% endif %}">
+              {% if task.due_date == today %}Today{% elif task.days_until_deadline == 1 %}Tomorrow{% else %}{{ task.due_date|date:"M d" }}{% endif %}
+            </div>
+            <div class="text-xs" style="color:#6b7280;">{{ task.effort_hours }}h effort</div>
+          </div>
+          <span class="badge {% if task.priority == 'High' %}badge-high{% elif task.priority == 'Medium' %}badge-medium{% else %}badge-low{% endif %}">{{ task.priority }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-sm text-center py-4" style="color:#6b7280;">No upcoming deadlines in the next 7 days.</p>
+      {% endif %}
+    </div>
+
+    <!-- Priority Projects -->
+    <div class="card p-6">
+      <div class="flex items-center justify-between mb-5">
+        <h2 class="font-semibold text-white text-sm">Active High-Priority Projects</h2>
+        <a href="{% url 'project-list' %}" class="text-xs neon-pink hover:underline">View all →</a>
+      </div>
+      {% if priority_projects %}
+      <div class="space-y-4">
+        {% for project in priority_projects %}
+        <a href="{% url 'project-detail' project.pk %}" class="block px-4 py-4 rounded-xl card-hover transition-all" style="background:#1a1a24;border:1px solid #2e2e42;">
+          <div class="flex items-start justify-between mb-3">
+            <div>
+              <div class="font-semibold text-white text-sm">{{ project.name }}</div>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="badge badge text-xs {{ project.category|lower }}" style="background:rgba(168,85,247,0.12);color:#a855f7;{% if project.category == 'Tech' %}background:rgba(168,85,247,0.12);color:#a855f7;{% elif project.category == 'Business' %}background:rgba(0,229,204,0.12);color:#00e5cc;{% else %}background:rgba(255,217,61,0.12);color:#ffd93d;{% endif %}">{{ project.category }}</span>
+                <span class="mono text-xs" style="color:#6b7280;">Score {{ project.priority_score }}/10</span>
+              </div>
+            </div>
+            {% if project.deadline %}<span class="mono text-xs {% if project.days_until_deadline <= 7 %}neon-pink{% else %}neon-cyan{% endif %}">{{ project.deadline|date:"M d" }}</span>{% endif %}
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="flex-1 progress-bar">
+              <div class="progress-fill" style="width:{{ project.progress_percentage }}%;background:{% if project.progress_percentage >= 80 %}#22c55e{% elif project.progress_percentage >= 50 %}#ffd93d{% else %}#ff2d78{% endif %};"></div>
+            </div>
+            <span class="mono text-xs" style="color:#6b7280;">{{ project.progress_percentage }}%</span>
+          </div>
+          {% if project.monthly_revenue_goal > 0 %}
+          <div class="flex items-center justify-between mt-2">
+            <span class="text-xs" style="color:#6b7280;">Revenue</span>
+            <span class="mono text-xs neon-green">${{ project.current_revenue|floatformat:0 }} / ${{ project.monthly_revenue_goal|floatformat:0 }}</span>
+          </div>
+          {% endif %}
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-sm text-center py-4" style="color:#6b7280;">No high-priority active projects. <a href="{% url 'project-create' %}" class="neon-pink hover:underline">Create one →</a></p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Right col: Habits + Revenue -->
+  <div class="space-y-6">
+
+    <!-- Habit Streaks -->
+    <div class="card p-6">
+      <h2 class="font-semibold text-white text-sm mb-5">Habit Streaks</h2>
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div style="font-size:1.5rem;">💪</div>
+            <div>
+              <div class="text-sm font-medium text-white">Gym</div>
+              <div class="text-xs" style="color:#6b7280;">Days in a row</div>
+            </div>
+          </div>
+          <div class="mono font-bold neon-pink text-2xl">{{ gym_streak }}</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:{% widthratio gym_streak 30 100 %}%;background:#ff2d78;"></div></div>
+
+        <div class="flex items-center justify-between mt-3">
+          <div class="flex items-center gap-3">
+            <div style="font-size:1.5rem;">📚</div>
+            <div>
+              <div class="text-sm font-medium text-white">Reading</div>
+              <div class="text-xs" style="color:#6b7280;">Days in a row</div>
+            </div>
+          </div>
+          <div class="mono font-bold neon-cyan text-2xl">{{ reading_streak }}</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:{% widthratio reading_streak 30 100 %}%;background:#00e5cc;"></div></div>
+
+        <div class="flex items-center justify-between mt-3">
+          <div class="flex items-center gap-3">
+            <div style="font-size:1.5rem;">🎯</div>
+            <div>
+              <div class="text-sm font-medium text-white">Deep Work</div>
+              <div class="text-xs" style="color:#6b7280;">Days ≥ 4h</div>
+            </div>
+          </div>
+          <div class="mono font-bold neon-yellow text-2xl">{{ deep_work_streak }}</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:{% widthratio deep_work_streak 30 100 %}%;background:#ffd93d;"></div></div>
+      </div>
+      <a href="{% url 'habit-today' %}" class="btn-primary w-full text-center justify-center mt-5" style="font-size:13px;">Log Today's Habits</a>
+    </div>
+
+    <!-- Revenue Snapshot -->
+    {% if revenue_projects %}
+    <div class="card p-6">
+      <h2 class="font-semibold text-white text-sm mb-5">Revenue Snapshot</h2>
+      {% if total_revenue_goal > 0 %}
+      <div class="mb-4">
+        <div class="flex justify-between text-xs mb-1">
+          <span style="color:#6b7280;">Monthly Goal</span>
+          <span class="mono neon-green">${{ total_current_revenue|floatformat:0 }} / ${{ total_revenue_goal|floatformat:0 }}</span>
+        </div>
+        <div class="progress-bar" style="height:6px;">
+          <div class="progress-fill" style="width:{% widthratio total_current_revenue total_revenue_goal 100 %}%;background:linear-gradient(90deg,#22c55e,#00e5cc);height:6px;"></div>
+        </div>
+      </div>
+      {% endif %}
+      <div class="space-y-3">
+        {% for project in revenue_projects %}
+        {% if project.monthly_revenue_goal > 0 %}
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <span class="text-xs font-medium text-white">{{ project.name }}</span>
+            <span class="mono text-xs neon-green">${{ project.current_revenue|floatformat:0 }}</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width:{{ project.revenue_percentage }}%;background:#22c55e;"></div>
+          </div>
+        </div>
+        {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Quick Links -->
+    <div class="card p-6">
+      <h2 class="font-semibold text-white text-sm mb-4">Quick Actions</h2>
+      <div class="space-y-2">
+        <a href="{% url 'project-create' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-dark-700 transition-colors text-sm" style="background:#1a1a24;">
+          <svg width="14" height="14" fill="none" stroke="#ff2d78" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New Project
+        </a>
+        <a href="{% url 'review-create' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-dark-700 transition-colors text-sm" style="background:#1a1a24;">
+          <svg width="14" height="14" fill="none" stroke="#00e5cc" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Weekly Review
+        </a>
+        <a href="{% url 'planner' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-dark-700 transition-colors text-sm" style="background:#1a1a24;">
+          <svg width="14" height="14" fill="none" stroke="#ffd93d" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Plan My Day
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

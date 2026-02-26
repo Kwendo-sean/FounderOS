@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Review — {{ object.week_start|date:"M d" }}{% endblock %}
+{% block page_title %}Week of {{ object.week_start|date:"M d, Y" }}{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-end mb-6">
+  <a href="{% url 'review-update' object.pk %}" class="btn-primary">Edit Review</a>
+</div>
+
+<!-- Auto stats -->
+<div class="grid grid-cols-4 gap-4 mb-8">
+  <div class="card stat-card cyan p-5">
+    <div class="text-xs" style="color:#6b7280;">Tasks Completed</div>
+    <div class="mono font-bold neon-cyan text-3xl">{{ summary.completed_tasks }}<span class="text-lg">/{{ summary.total_tasks }}</span></div>
+  </div>
+  <div class="card stat-card pink p-5">
+    <div class="text-xs" style="color:#6b7280;">Gym Days</div>
+    <div class="mono font-bold neon-pink text-3xl">{{ summary.gym_days }}<span class="text-lg">/7</span></div>
+  </div>
+  <div class="card stat-card yellow p-5">
+    <div class="text-xs" style="color:#6b7280;">Deep Work Hours</div>
+    <div class="mono font-bold neon-yellow text-3xl">{{ summary.total_deep_work|floatformat:0 }}h</div>
+  </div>
+  <div class="card stat-card green p-5">
+    <div class="text-xs" style="color:#6b7280;">Revenue</div>
+    <div class="mono font-bold neon-green text-2xl">${{ object.revenue_for_week|floatformat:0 }}</div>
+  </div>
+</div>
+
+<div class="grid grid-cols-2 gap-6">
+  <div class="space-y-5">
+    <div class="card p-6">
+      <h3 class="font-semibold neon-pink text-sm mb-3">🏆 Wins</h3>
+      <p class="text-sm leading-relaxed" style="color:#d1d5db;">{{ object.wins|default:"—"|linebreaksbr }}</p>
+    </div>
+    <div class="card p-6">
+      <h3 class="font-semibold neon-cyan text-sm mb-3">📚 Lessons Learned</h3>
+      <p class="text-sm leading-relaxed" style="color:#d1d5db;">{{ object.lessons|default:"—"|linebreaksbr }}</p>
+    </div>
+  </div>
+  <div>
+    <div class="card p-6">
+      <h3 class="font-semibold neon-yellow text-sm mb-3">💭 Reflection Notes</h3>
+      <p class="text-sm leading-relaxed" style="color:#d1d5db;">{{ object.reflection_notes|default:"—"|linebreaksbr }}</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
