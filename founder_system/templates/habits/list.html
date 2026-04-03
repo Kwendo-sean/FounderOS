@@ -6,22 +6,22 @@
 <!-- Streak Cards -->
 <div class="grid grid-cols-4 gap-4 mb-8">
   <div class="card stat-card pink p-5">
-    <div class="text-xs font-semibold uppercase tracking-widest mb-2" style="color:#6b7280;">💪 Gym Streak</div>
+    <div class="text-xs font-semibold uppercase tracking-widest mb-2" style="color:#6b7280;">Gym Streak</div>
     <div class="mono font-bold neon-pink" style="font-size:2.8rem;line-height:1;"><span class="stat-num">{{ gym_streak }}</span></div>
     <div class="text-xs mt-1" style="color:#6b7280;">days in a row</div>
   </div>
   <div class="card stat-card cyan p-5">
-    <div class="text-xs font-semibold uppercase tracking-widest mb-2" style="color:#6b7280;">📚 Reading Streak</div>
+    <div class="text-xs font-semibold uppercase tracking-widest mb-2" style="color:#6b7280;">Reading Streak</div>
     <div class="mono font-bold neon-cyan" style="font-size:2.8rem;line-height:1;"><span class="stat-num">{{ reading_streak }}</span></div>
     <div class="text-xs mt-1" style="color:#6b7280;">days in a row</div>
   </div>
   <div class="card stat-card yellow p-5">
-    <div class="text-xs font-semibold uppercase tracking-widest mb-2" style="color:#6b7280;">🎯 Deep Work</div>
+    <div class="text-xs font-semibold uppercase tracking-widest mb-2" style="color:#6b7280;">Deep Work</div>
     <div class="mono font-bold neon-yellow" style="font-size:2.8rem;line-height:1;"><span class="stat-num">{{ deep_work_streak }}</span></div>
     <div class="text-xs mt-1" style="color:#6b7280;">days ≥ 4h</div>
   </div>
   <div class="card stat-card green p-5">
-    <div class="text-xs font-semibold uppercase tracking-widest mb-2" style="color:#6b7280;">🔥 Distraction-Free</div>
+    <div class="text-xs font-semibold uppercase tracking-widest mb-2" style="color:#6b7280;">Distraction-Free</div>
     {% with logs|first as latest %}
     <div class="mono font-bold neon-green" style="font-size:2.8rem;line-height:1;">
       {% for l in logs|slice:":7" %}{% if l.distraction_free %}✓{% endif %}{% endfor %}
@@ -48,10 +48,10 @@
     <div>
       <h3 class="font-semibold neon-green">Today logged ✓</h3>
       <div class="flex items-center gap-6 mt-2 text-sm">
-        <span>💪 Gym: <strong style="color:{% if today_log.gym %}#22c55e{% else %}#ef4444{% endif %}">{% if today_log.gym %}Yes{% else %}No{% endif %}</strong></span>
-        <span>📚 Reading: <strong style="color:{% if today_log.reading %}#22c55e{% else %}#ef4444{% endif %}">{% if today_log.reading %}Yes{% else %}No{% endif %}</strong></span>
-        <span>🎯 Deep Work: <strong class="neon-yellow">{{ today_log.deep_work_hours }}h</strong></span>
-        {% if today_log.weight %}<span>⚖️ Weight: <strong class="neon-cyan">{{ today_log.weight }}kg</strong></span>{% endif %}
+        <span>Gym: <strong style="color:{% if today_log.gym %}#22c55e{% else %}#ef4444{% endif %}">{% if today_log.gym %}Yes{% else %}No{% endif %}</strong></span>
+        <span>Reading: <strong style="color:{% if today_log.reading %}#22c55e{% else %}#ef4444{% endif %}">{% if today_log.reading %}Yes{% else %}No{% endif %}</strong></span>
+        <span>Deep Work: <strong class="neon-yellow">{{ today_log.deep_work_hours }}h</strong></span>
+        {% if today_log.weight %}<span>Weight: <strong class="neon-cyan">{{ today_log.weight }}kg</strong></span>{% endif %}
       </div>
     </div>
     <a href="{% url 'habit-update' today_log.pk %}" class="btn-ghost">Edit</a>
@@ -72,11 +72,11 @@
     <thead>
       <tr style="border-bottom:1px solid #2e2e42;">
         <th style="padding:12px 20px;text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:#6b7280;">Date</th>
-        <th style="padding:12px 20px;text-align:center;font-size:11px;color:#6b7280;">💪 Gym</th>
-        <th style="padding:12px 20px;text-align:center;font-size:11px;color:#6b7280;">📚 Reading</th>
-        <th style="padding:12px 20px;text-align:center;font-size:11px;color:#6b7280;">🎯 Deep Work</th>
-        <th style="padding:12px 20px;text-align:center;font-size:11px;color:#6b7280;">⚖️ Weight</th>
-        <th style="padding:12px 20px;text-align:center;font-size:11px;color:#6b7280;">🔥 Status</th>
+        <th style="padding:12px 20px;text-align:center;font-size:11px;color:#6b7280;">Gym</th>
+        <th style="padding:12px 20px;text-align:center;font-size:11px;color:#6b7280;">Reading</th>
+        <th style="padding:12px 20px;text-align:center;font-size:11px;color:#6b7280;">Deep Work</th>
+        <th style="padding:12px 20px;text-align:center;font-size:11px;color:#6b7280;">Weight</th>
+        <th style="padding:12px 20px;text-align:center;font-size:11px;color:#6b7280;">Status</th>
         <th style="padding:12px 20px;text-align:right;font-size:11px;color:#6b7280;">Actions</th>
       </tr>
     </thead>
@@ -94,7 +94,7 @@
         <td style="padding:11px 20px;text-align:center;" class="mono text-sm neon-cyan">{{ log.weight|default:"—" }}{% if log.weight %}kg{% endif %}</td>
         <td style="padding:11px 20px;text-align:center;">
           {% if log.distraction_free %}
-          <span class="badge badge-active">🔥 Clean</span>
+          <span class="badge badge-active">Clean</span>
           {% else %}
           <span style="color:#6b7280;font-size:12px;">—</span>
           {% endif %}
@@ -108,7 +108,6 @@
   </table>
   {% else %}
   <div class="p-10 text-center">
-    <div class="text-4xl mb-3">📊</div>
     <p class="text-sm" style="color:#6b7280;">No habit logs yet. <a href="{% url 'habit-today' %}" class="neon-pink hover:underline">Log today →</a></p>
   </div>
   {% endif %}

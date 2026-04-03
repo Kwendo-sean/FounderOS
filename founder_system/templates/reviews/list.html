@@ -26,14 +26,13 @@
       </div>
     </div>
     {% if review.wins %}
-    <div class="mt-3 text-sm line-clamp-1" style="color:#9ca3af;">🏆 {{ review.wins|truncatewords:20 }}</div>
+    <div class="mt-3 text-sm line-clamp-1" style="color:#9ca3af;">{{ review.wins|truncatewords:20 }}</div>
     {% endif %}
   </a>
   {% endfor %}
 </div>
 {% else %}
 <div class="card p-12 text-center">
-  <div class="text-5xl mb-4">📝</div>
   <h3 class="text-lg font-semibold text-white mb-2">No reviews yet</h3>
   <p class="text-sm mb-6" style="color:#6b7280;">Consistent weekly reviews are the secret weapon of high performers.</p>
   <a href="{% url 'review-create' %}" class="btn-primary">Write First Review</a>
