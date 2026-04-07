@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.urls import path, include
 from django.contrib.auth import views as auth_views
 from projects.views import DashboardView
+from founder_system.selene_views import SeleneRefreshView, SeleneCalendarView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -12,4 +13,7 @@ urlpatterns = [
     path('habits/', include('habits.urls')),
     path('reviews/', include('reviews.urls')),
     path('planner/', include('planner.urls')),
+    # Selene API
+    path('selene/refresh/', SeleneRefreshView.as_view(), name='selene-refresh'),
+    path('selene/calendar/', SeleneCalendarView.as_view(), name='selene-calendar'),
 ]
